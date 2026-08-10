@@ -1,0 +1,6 @@
+{
+  "name":"market-research-framework-gemini",
+  "version":"1.0.0",
+  "private":true,
+  "dependencies":{"@google/genai":"^1.14.0"}
+}

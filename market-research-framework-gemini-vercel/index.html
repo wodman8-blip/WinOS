@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market Research Framework™</title>
+<style>
+:root{--bg:#f7f8fc;--card:#fff;--text:#182033;--muted:#667085;--line:#e5e7eb;--p:#5b4bdb;--soft:#f0eeff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Thai",sans-serif;line-height:1.65}
+.wrap{max-width:1050px;margin:auto;padding:28px 18px 60px}.hero,.section{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px #14192d0d}
+.hero{padding:28px;margin-bottom:18px;background:linear-gradient(135deg,#fff,#f2efff)}.eyebrow{font-size:13px;font-weight:800;color:var(--p)}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:7px 0 10px}.hero p{color:var(--muted);margin:0}
+.form{display:flex;gap:10px;margin-top:22px}input{flex:1;border:1px solid #d5d9e2;border-radius:14px;padding:15px 16px;font-size:16px;outline:none}
+button{border:0;border-radius:14px;padding:14px 20px;background:var(--p);color:#fff;font-weight:800;font-size:16px;cursor:pointer}button:disabled{opacity:.55}
+#status{display:none;padding:14px 16px;border-radius:14px;background:#fff;border:1px solid var(--line);margin:16px 0;color:var(--muted)}
+#status.show{display:block}#status.error{color:#b42318;background:#fff7f6}.result{display:none}.result.show{display:block}
+.section{padding:24px;margin:16px 0}.section h2{margin:0 0 4px;font-size:24px}.sub{color:var(--muted);font-weight:700;margin-bottom:18px}
+.block{padding:16px 0;border-top:1px solid var(--line)}.block:first-of-type{border-top:0;padding-top:0}.block h3{margin:0 0 8px;font-size:17px}
+.block p{margin:0;white-space:pre-wrap}li{margin:5px 0}.level{background:var(--soft);border-radius:14px;padding:14px 16px;margin:10px 0}.level strong{display:block}
+.workshop{background:#fff9e8;border:1px solid #f2df9a;border-radius:14px;padding:16px}.sources{background:#f9fafb}
+.sources a{color:var(--p);word-break:break-word}.meta{font-size:12px;color:var(--muted);margin-bottom:14px}
+.pill{display:inline-block;background:var(--soft);color:var(--p);border-radius:999px;padding:3px 9px;font-weight:800;margin-right:5px}
+@media(max-width:700px){.form{flex-direction:column}button{width:100%}.hero,.section{padding:20px}}
+</style>
+</head>
+<body><main class="wrap">
+<section class="hero"><div class="eyebrow">MARKET RESEARCH FRAMEWORK™</div>
+<h1>กรอกชื่อสินค้า → วิเคราะห์ตลาด</h1>
+<p>Gemini จะค้นข้อมูลล่าสุดด้วย Google Search แล้ววิเคราะห์ตาม Trend Evolution™ และ Market Research Framework™</p>
+<form class="form" id="f"><input id="product" placeholder="เช่น เครื่องให้อาหารแมวอัตโนมัติ" required><button id="btn">วิเคราะห์ตลาด</button></form>
+</section>
+<div id="status"></div><section id="result" class="result"></section>
+</main>
+<script>
+const f=document.getElementById('f'),p=document.getElementById('product'),b=document.getElementById('btn'),s=document.getElementById('status'),r=document.getElementById('result');
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+const para=x=>`<p>${esc(x)}</p>`, list=x=>Array.isArray(x)?`<ul>${x.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`:'';
+function section(title,sub,d){
+ let h=`<section class="section"><h2>${esc(title)}</h2><div class="sub">${esc(sub||'')}</div>`;
+ if(d) for(const [k,v] of Object.entries(d)){
+  if(['workshop','transferable_thinking','opportunity_mapping'].includes(k))continue;
+  h+=`<div class="block"><h3>${esc(k)}</h3>${Array.isArray(v)?list(v):para(v)}</div>`;
+ }
+ if(d?.opportunity_mapping){h+=`<div class="block"><h3>Opportunity Mapping™</h3>`;for(const k of ['ระดับเริ่มต้น','ระดับกลาง','ระดับสูง'])if(d.opportunity_mapping[k])h+=`<div class="level"><strong>${esc(k)}</strong>${esc(d.opportunity_mapping[k])}</div>`;h+='</div>'}
+ if(d?.transferable_thinking)h+=`<div class="block"><h3>Transferable Thinking™</h3>${para(d.transferable_thinking)}</div>`;
+ if(d?.workshop)h+=`<div class="block workshop"><h3>Workshop™</h3>${Array.isArray(d.workshop)?list(d.workshop):para(d.workshop)}</div>`;
+ return h+'</section>';
+}
+function render(d){
+ let h=`<div class="meta"><span class="pill">สินค้า: ${esc(d.product)}</span><span class="pill">ข้อมูล: ${esc(d.research_date||'ล่าสุด')}</span></div>`;
+ h+=section('Trend Evolution™','วิเคราะห์วงจรตลาดก่อนเริ่ม Framework',d.trend_evolution);
+ h+=section('Trend Evolution Summary™','สรุปภาพรวมของวงจรตลาด',d.trend_summary);
+ const m=d.market_research;
+ h+=section('1. Opportunity™','มองเห็นโอกาส',m.opportunity)+section('2. Market Learning™','เรียนรู้ตลาด',m.market_learning)+section('3. Trading™','ซื้อมา–ขายไป',m.trading)+section('4. Market Insight™','เข้าใจตลาด',m.market_insight)+section('5. Rare Opportunity™','ค้นหาโอกาสที่คนส่วนใหญ่มองไม่เห็น',m.rare_opportunity)+section('6. Networking™','สร้างเครือข่าย',m.networking)+section('7. Platform Strategy™','ใช้แพลตฟอร์มให้เกิดประโยชน์',m.platform_strategy);
+ if(d.sources?.length){h+='<section class="section sources"><h2>แหล่งข้อมูลจากการค้นเว็บ</h2><div class="sub">ใช้ตรวจสอบข้อเท็จจริงก่อนตัดสินใจทางธุรกิจ</div>'+d.sources.map((x,i)=>`<div class="block"><h3>${i+1}. ${esc(x.title)}</h3><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url)}</a></div>`).join('')+'</section>'}
+ r.innerHTML=h;r.classList.add('show');
+}
+f.onsubmit=async e=>{e.preventDefault();let product=p.value.trim();if(!product)return;b.disabled=true;b.textContent='กำลังวิเคราะห์...';s.className='show';s.textContent='กำลังค้นข้อมูลตลาดและวิเคราะห์ด้วย Gemini...';r.classList.remove('show');
+ try{let q=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product})}),d=await q.json();if(!q.ok)throw Error(d.error||'เกิดข้อผิดพลาด');render(d);s.textContent='วิเคราะห์เสร็จแล้ว'}catch(x){s.className='show error';s.textContent=x.message}finally{b.disabled=false;b.textContent='วิเคราะห์ตลาด'}};
+</script></body></html>
