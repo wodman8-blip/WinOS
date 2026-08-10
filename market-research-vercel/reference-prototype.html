@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Research Framework™</title>
+<style>
+:root{
+  --bg:#f5f6fb;--card:#fff;--ink:#182033;--muted:#687386;
+  --line:#e4e7ef;--primary:#5b55d6;--primary2:#7b43d8;
+  --soft:#f0efff;--green:#118565;--orange:#bd7415;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+.top{background:linear-gradient(135deg,#5051c9,#7a42d4);color:#fff;padding:30px 20px 24px}
+.wrap{max-width:1100px;margin:auto}
+.brand{font-size:25px;font-weight:850}
+.subtitle{font-size:13px;opacity:.85;margin-top:4px}
+.search{display:flex;gap:9px;background:#fff;padding:9px;border-radius:15px;margin-top:20px;box-shadow:0 10px 30px #0002}
+.search input{flex:1;border:0;outline:0;padding:12px 14px;font:inherit;font-size:16px;color:var(--ink)}
+.search button{border:0;background:#171827;color:#fff;border-radius:10px;padding:0 20px;font-weight:800;cursor:pointer}
+main{padding:24px 20px}
+.market-title{font-size:22px;font-weight:800;margin-bottom:5px}
+.note{color:var(--muted);font-size:13px;line-height:1.7}
+.progress{height:7px;background:#e5e6ee;border-radius:99px;overflow:hidden;margin:14px 0 22px}
+.bar{height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--primary2));transition:width .35s}
+.section{background:var(--card);border:1px solid var(--line);border-radius:17px;margin-bottom:16px;padding:22px;box-shadow:0 3px 15px #252a4610}
+.section-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.num{min-width:40px;height:40px;border-radius:12px;background:var(--soft);color:#5048b4;display:flex;align-items:center;justify-content:center;font-weight:900}
+h2{margin:0;font-size:19px}
+h3{margin:18px 0 7px;font-size:15px}
+.desc{color:var(--muted);font-size:13px;line-height:1.7}
+ul{margin:7px 0 0;padding-left:21px;line-height:1.85;font-size:13px}
+.analysis{background:#fafaff;border:1px solid #e5e3f8;border-radius:12px;padding:14px;margin-top:12px;font-size:13px;line-height:1.8}
+.analysis b{color:#4940a6}
+.box{background:#fbfbfd;border-left:4px solid var(--primary);padding:12px 14px;margin-top:10px;font-size:13px;line-height:1.8;border-radius:0 10px 10px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mini{background:#fafafa;border:1px solid var(--line);border-radius:12px;padding:13px}
+.mini b{display:block;margin-bottom:4px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:750;cursor:pointer;background:var(--primary);color:#fff}
+.btn.secondary{background:#e9ebf2;color:#30374a}
+.empty{text-align:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:55px 25px}
+.empty h2{margin-bottom:8px}.empty p{color:var(--muted);font-size:14px}
+.warn{color:var(--orange);font-size:12px;margin-top:10px}
+.footer{text-align:center;color:#8a91a3;font-size:11px;padding:12px 20px 28px}
+@media(max-width:700px){.search{flex-direction:column}.search button{padding:12px}.grid{grid-template-columns:1fr}.section{padding:17px}}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="wrap">
+  <div class="brand">Market Research Framework™</div>
+  <div class="subtitle">Winning Opportunity System</div>
+  <div class="search">
+    <input id="product" placeholder="กรอกชื่อสินค้า เช่น เครื่องให้อาหารแมวอัตโนมัติ">
+    <button onclick="analyze()">วิเคราะห์ตลาด →</button>
+  </div>
+</div>
+</header>
+
+<main class="wrap">
+<div id="app">
+  <div class="empty">
+    <h2>กรอกชื่อสินค้าเพื่อเริ่มวิเคราะห์</h2>
+    <p>ระบบจะแสดงเฉพาะ Trend Evolution™ และ Market Research Framework™ ตามโครงสร้างที่กำหนด</p>
+  </div>
+</div>
+</main>
+<div class="footer">Market Research Framework™</div>
+
+<script>
+const stages=[
+["1. Early Opportunity™","จุดเริ่มของโอกาส"],
+["2. Growth Opportunity™","กระแสเริ่มเติบโต"],
+["3. Business Expansion™","ระบบธุรกิจเริ่มเกิด"],
+["4. Competition™","คนจำนวนมากเข้ามาแข่งขัน"],
+["5. Long-Term Market™","จากกระแสสู่ธุรกิจระยะยาว"]
+];
+
+function esc(s){
+ return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]));
+}
+function hash(s){let h=0;for(let i=0;i<s.length;i++)h=((h<<5)-h)+s.charCodeAt(i)|0;return Math.abs(h)}
+
+function analyze(){
+ const p=document.getElementById("product").value.trim();
+ if(!p){alert("กรุณากรอกชื่อสินค้าก่อน");return}
+ const app=document.getElementById("app");
+ app.innerHTML=`<div class="market-title">กำลังวิเคราะห์: ${esc(p)}</div>
+ <div class="progress"><div class="bar" id="bar"></div></div><div id="result"></div>`;
+ let pct=0;
+ const timer=setInterval(()=>{
+   pct+=Math.random()*18+8;
+   if(pct>=100){pct=100;clearInterval(timer);render(p)}
+   document.getElementById("bar").style.width=pct+"%";
+ },120);
+}
+
+function render(p){
+ const seed=hash(p);
+ const phase=stages[seed%5];
+ const phase2=stages[(seed+1)%5];
+ const result=document.getElementById("result");
+
+ result.innerHTML=`
+ <div class="section">
+   <div class="section-head"><div class="num">0</div><div><h2>Trend Evolution™</h2><div class="desc">${esc(p)}</div></div></div>
+   ${stageBlock(1,stages[0],"ตลาดอาจเริ่มจากปัญหาหรือพฤติกรรมใหม่ที่ผู้บริโภคต้องการแก้ไข จุดสำคัญคือค้นหาว่าใครเป็นผู้เริ่มต้นและอะไรทำให้ตลาดมีเหตุผลที่จะเกิดขึ้น")}
+   ${stageBlock(2,stages[1],"เมื่อ Demand เริ่มเพิ่ม ผู้เล่นใหม่จะเข้ามาเพราะเห็นโอกาสในการสร้างรายได้ การเติบโตมักเกิดจากการรับรู้ที่เพิ่มขึ้น ราคาเข้าถึงง่ายขึ้น เทคโนโลยีพัฒนา หรือพฤติกรรมผู้บริโภคเปลี่ยน")}
+   ${stageBlock(3,stages[2],"เมื่อจำนวนผู้ใช้เพิ่ม ตลาดจะสร้าง Ecosystem รอบสินค้าหลัก เช่น Creator, Marketplace, Platform, Community, บริการ และธุรกิจสนับสนุน")}
+   ${stageBlock(4,stages[3],"เมื่อโอกาสชัดเจน คู่แข่งจะเพิ่มขึ้น การแข่งขันอาจย้ายจากราคาไปสู่คุณค่า ความน่าเชื่อถือ บริการ ความเร็ว และประสบการณ์ลูกค้า")}
+   ${stageBlock(5,stages[4],"หากสินค้าหรือปัญหาที่ตลาดแก้มีความต้องการต่อเนื่อง ตลาดสามารถพัฒนาเป็นธุรกิจระยะยาวได้ แต่ต้องสร้างแบรนด์ ระบบ และรายได้ที่ไม่พึ่งกระแสเพียงอย่างเดียว")}
+   <div class="analysis"><b>Trend Evolution Summary™</b><br>
+   ตลาด <b>${esc(p)}</b> ถูกจัดเป็นสมมติฐานเบื้องต้นในช่วง <b>${esc(phase[0])}</b> โดยต้องตรวจสอบกับข้อมูลจริงก่อนสรุป
+   <br>ช่วงที่ควรจับตาต่อ: <b>${esc(phase2[0])}</b>
+   <br><br><b>โอกาส:</b> เข้าไปสร้างมูลค่าในจุดที่ Demand กำลังขยาย ไม่จำเป็นต้องแข่งขันที่สินค้าหลักเพียงอย่างเดียว
+   <br><b>ความเสี่ยง:</b> ตลาดอาจมีคู่แข่งมากขึ้นและ Margin ลดลงเมื่อสินค้าเริ่มเป็น Commodity
+   <br><b>กลยุทธ์:</b> หา Positioning, Supporting Business และ Business Advantage ก่อนลงทุนจริง</div>
+ </div>
+
+ <div class="section">
+   <div class="section-head"><div class="num">1</div><div><h2>Market Research Framework™</h2><div class="desc">วิเคราะห์ตลาด ${esc(p)} ตามลำดับ 1–7</div></div></div>
+
+   ${frameworkSection("1","Opportunity™","มองเห็นโอกาส",[
+    "จุดเริ่มต้นของตลาด (Market Origin™) และตลาดนี้เกิดขึ้นได้อย่างไร",
+    "อะไรทำให้ตลาดเติบโต และควรมองหาโอกาสจากตรงไหน",
+    "สามารถต่อยอดธุรกิจอะไรได้บ้าง",
+    "Supporting Business™ / Accessory Business™ / ธุรกิจบริการที่เติบโตตามตลาด แม้ไม่ได้ผลิตสินค้าหลัก",
+    "วิเคราะห์ว่าเงินและมูลค่าของ Ecosystem กระจายไปอยู่ที่ธุรกิจใดบ้าง",
+    "สรุปบทเรียน"
+   ],"อย่ามองเฉพาะสินค้าหลัก ให้มองธุรกิจรอบสินค้า เช่น งานแฮนด์เมด บรรจุภัณฑ์ อุปกรณ์เสริม บริการ หรือสินค้าที่เพิ่มมูลค่าให้สินค้าหลัก"))}
+
+   ${frameworkSection("2","Market Learning™","เรียนรู้ตลาด",[
+    "โครงสร้างตลาด",
+    "ผู้เล่นหลัก",
+    "Ecosystem",
+    "ลูกค้า",
+    "จุดแข็งและจุดอ่อน",
+    "ความสัมพันธ์ของผู้เล่นแต่ละกลุ่ม และบทบาทของแต่ละฝ่ายในระบบ",
+    "สรุปบทเรียน"
+   ],"ต้องเข้าใจว่าใครสร้างคุณค่า ใครควบคุมช่องทาง ใครถือข้อมูล และใครมีอำนาจต่อรอง"))}
+
+   ${frameworkSection("3","Trading™","ซื้อมา–ขายไป",[
+    "วิธีเริ่มต้นและเรียนรู้ตลาดจากการซื้อขาย",
+    "การเลือกสินค้า การตั้งราคา และการสร้างกำไร",
+    "Asset-Light Business™: มีโอกาสเป็นตัวกลางโดยไม่ต้องผลิตเองหรือไม่",
+    "Business Advantage™ จากข้อมูล แหล่งสินค้า ต้นทุน ความเร็ว จังหวะเวลา ราคาในแต่ละประเทศ และความสัมพันธ์กับผู้ขาย",
+    "Information Advantage™",
+    "Price Advantage™",
+    "Geographic Advantage™",
+    "Supply Advantage™",
+    "ความเสี่ยง",
+    "สรุปบทเรียน"
+   ],"จุดสำคัญไม่ใช่แค่ซื้อถูกขายแพง แต่คือการค้นหาว่าเรามีข้อมูล แหล่งสินค้า เครือข่าย หรือต้นทุนที่คนอื่นไม่มีหรือไม่"))}
+
+   ${frameworkSection("4","Market Insight™","เข้าใจตลาด",[
+    "Demand",
+    "Supply",
+    "พฤติกรรมลูกค้า",
+    "วัฏจักรตลาด",
+    "ปัจจัยที่ทำให้ราคาเปลี่ยน",
+    "สิ่งที่ควรสังเกต",
+    "ช่วงเวลานี้เหมาะกับการซื้อ การขาย การสะสม หรือการสร้างธุรกิจมากที่สุด เพราะอะไร",
+    "สรุปบทเรียน"
+   ],"ต้องแยกให้ออกระหว่างกระแสระยะสั้นกับ Demand ที่มีโอกาสกลายเป็นพฤติกรรมระยะยาว"))}
+
+   ${frameworkSection("5","Rare Opportunity™","ค้นหาโอกาสที่คนส่วนใหญ่มองไม่เห็น",[
+    "Hidden Opportunity",
+    "Rare Item",
+    "Rare Business",
+    "Rare Service",
+    "Hidden Business",
+    "ธุรกิจที่เติบโตตามตลาดหลักแต่คนส่วนใหญ่มองข้าม",
+    "Business Edge™ จากข้อมูล เครือข่าย แหล่งสินค้า ประเทศที่จัดหาได้ ต้นทุน หรือความเข้าใจตลาด",
+    "โอกาสใหม่ที่การแข่งขันต่ำหรือเป็นช่องว่างของตลาด",
+    "การต่อยอดในอนาคต",
+    "สรุปบทเรียน"
+   ],"ให้มองหา 'จุดที่คนอื่นไม่อยากทำ' หรือ 'จุดที่ต้องใช้ความรู้/เครือข่ายเฉพาะ' เพราะตรงนั้นอาจสร้าง Edge ได้มากกว่าการขายสินค้าทั่วไป"))}
+
+   ${frameworkSection("6","Networking™","สร้างเครือข่าย",[
+    "ผู้เล่นหลัก",
+    "คนที่ควรรู้จัก",
+    "Community",
+    "พันธมิตร",
+    "การสร้างความสัมพันธ์",
+    "Strategic Connection™ เพื่อเข้าถึงโรงงาน ผู้ผลิต ผู้ค้าต่างประเทศ นักสะสม ร้านค้า หรือแหล่งสินค้า",
+    "วิเคราะห์ว่าความสัมพันธ์เปลี่ยนเป็นโอกาสทางธุรกิจหรือความได้เปรียบในการแข่งขันอย่างไร",
+    "สรุปบทเรียน"
+   ],"เครือข่ายที่ดีไม่ได้มีไว้แค่หาลูกค้า แต่ช่วยลดต้นทุน เพิ่มข้อมูล เพิ่ม Supply และเปิดประตูที่คู่แข่งทั่วไปเข้าไม่ถึง"))}
+
+   ${frameworkSection("7","Platform Strategy™","ใช้แพลตฟอร์มให้เกิดประโยชน์",[
+    "Marketplace",
+    "Social Media",
+    "AI",
+    "Website",
+    "Community Platform",
+    "Live Commerce",
+    "Automation",
+    "Personal Brand",
+    "การขยายธุรกิจ",
+    "วิเคราะห์ว่าแต่ละแพลตฟอร์มเหมาะกับการสร้างรายได้ การสร้างแบรนด์ หรือการสร้าง Community อย่างไร",
+    "สรุปบทเรียน"
+   ],"อย่าใช้ทุกแพลตฟอร์มพร้อมกัน ให้เลือกตามหน้าที่: สร้าง Demand, ปิดการขาย, สร้างแบรนด์, เก็บฐานลูกค้า หรือสร้าง Community"))
+ </div>
+
+ <div class="section">
+   <div class="section-head"><div class="num">+</div><div><h2>Business Thinking™</h2></div></div>
+   <div class="analysis">
+   ทุกหัวข้อต้องคิดแบบเจ้าของธุรกิจ ไม่ใช่เพียงอธิบายสินค้า
+   <ul>
+   <li>ธุรกิจและระบบ</li><li>Ecosystem และการสร้างคุณค่า</li><li>การสร้างรายได้</li>
+   <li>ธุรกิจสนับสนุน อุปกรณ์เสริม บริการ และการเป็นตัวกลาง</li>
+   <li>Business Advantage™ จากข้อมูล เครือข่าย ต้นทุน แหล่งสินค้า ความเร็ว หรือจังหวะเวลา</li>
+   </ul>
+   </div>
+ </div>
+
+ <div class="section">
+   <div class="section-head"><div class="num">→</div><div><h2>Cause → Effect™</h2></div></div>
+   <div class="analysis">ทุกข้อสรุปต้องตอบว่า <b>ทำไมจึงเกิดขึ้น → ส่งผลอะไร → มีผลต่อธุรกิจอย่างไร</b> และห้ามอธิบายเพียงว่า “เกิดอะไรขึ้น”</div>
+ </div>
+
+ <div class="section">
+   <div class="section-head"><div class="num">$</div><div><h2>Money Flow™</h2></div></div>
+   <div class="analysis">
+   <ul>
+   <li>เงินมาจากไหน</li><li>เงินไหลไปอยู่ที่ใคร</li><li>ใครสร้างมูลค่า</li><li>ใครสร้างกำไร</li><li>ใครได้ประโยชน์มากที่สุด</li>
+   <li>เงินไหลไปยังธุรกิจสนับสนุนหรือ Ecosystem รอบตลาดอย่างไร</li>
+   </ul>
+   เป้าหมายคือทำให้ผู้ใช้เห็นระบบเศรษฐกิจของตลาด ไม่ใช่เห็นเฉพาะยอดขายของสินค้าหลัก
+   </div>
+ </div>
+
+ <div class="section">
+   <div class="section-head"><div class="num">M</div><div><h2>Opportunity Mapping™</h2></div></div>
+   <div class="grid">
+    <div class="mini"><b>ระดับเริ่มต้น</b><span class="desc">เริ่มจากจุดที่ใช้เงินและความเสี่ยงต่ำ เพื่อเรียนรู้ Demand และสร้าง Information Advantage</span></div>
+    <div class="mini"><b>ระดับกลาง</b><span class="desc">สร้างระบบขาย บริการ Supply Network หรือความเชี่ยวชาญเฉพาะกลุ่ม</span></div>
+    <div class="mini"><b>ระดับสูง</b><span class="desc">สร้างแบรนด์ ระบบ Community Ecosystem หรือ Moat ที่คู่แข่งเลียนแบบได้ยาก</span></div>
+   </div>
+   <div class="box"><b>หลักคิด:</b> ผู้ประกอบการควรเริ่มจากจุดที่เรียนรู้ตลาดได้เร็วที่สุด แล้วค่อยย้ายไปยังจุดที่สร้าง Margin และ Advantage สูงขึ้น</div>
+ </div>
+
+ <div class="section">
+   <div class="section-head"><div class="num">T</div><div><h2>Transferable Thinking™</h2></div></div>
+   <div class="analysis">
+   แนวคิดจากตลาดนี้ควรถูกนำไปใช้กับตลาดอื่นด้วย โดยถามซ้ำว่า:
+   <ul><li>ตลาดอยู่ช่วงใดของ Trend Evolution?</li><li>เงินไหลไปอยู่ตรงไหน?</li><li>ใครสร้างมูลค่า?</li><li>ธุรกิจสนับสนุนอะไรเกิดขึ้น?</li><li>เราสร้าง Advantage จากข้อมูล เครือข่าย ต้นทุน แหล่งสินค้า หรือจังหวะเวลาได้อย่างไร?</li></ul>
+   เป้าหมายคือให้ผู้ใช้ได้ “วิธีคิด” ไม่ใช่เพียง “คำตอบ”
+   </div>
+ </div>
+
+ <div class="section">
+   <div class="section-head"><div class="num">W</div><div><h2>Workshop™</h2></div></div>
+   <div class="analysis">
+   <ul>
+   <li>ลองวิเคราะห์ตลาดนี้ด้วยตนเอง</li>
+   <li>ลองหาคู่แข่ง 5 ราย</li>
+   <li>ลองหาโอกาสใหม่ 3 ข้อ</li>
+   <li>ลองออกแบบโมเดลธุรกิจ 2 รูปแบบ</li>
+   <li>ลองวิเคราะห์ว่าเงินไหลไปอยู่ที่ใคร</li>
+   <li>ลองวิเคราะห์ว่าตลาดอยู่ในช่วงใดของ Trend Evolution™</li>
+   <li>ลองค้นหาธุรกิจสนับสนุน (Supporting Business™) อย่างน้อย 5 รูปแบบ</li>
+   <li>ลองวิเคราะห์ Business Advantage™ หากไม่ได้เป็นผู้เล่นรายแรก เช่น ข้อมูล เครือข่าย แหล่งสินค้า ต้นทุน หรือจังหวะเวลา</li>
+   </ul>
+ </div>
+ </div>
+
+ <div class="actions">
+   <button class="btn" onclick="copyResult()">คัดลอกผลลัพธ์</button>
+   <button class="btn secondary" onclick="downloadResult()">ดาวน์โหลด .txt</button>
+   <button class="btn secondary" onclick="newProduct()">วิเคราะห์สินค้าใหม่</button>
+ </div>
+ <div class="warn">หมายเหตุ: เวอร์ชันนี้เป็น Prototype ของโครงสร้าง Framework ยังไม่ได้เชื่อม Web Search หรือ AI API ดังนั้นข้อวิเคราะห์เฉพาะสินค้าและสถานะตลาดจริงต้องตรวจสอบจากข้อมูลภายนอกก่อนนำไปตัดสินใจทางธุรกิจ</div>
+ `;
+
+ window.reportText=buildReportText(p);
+}
+
+function stageBlock(n,stage,text){
+ return `<div class="box"><b>${stage[0]}</b><br><span class="desc">${stage[1]}</span><br>${text}</div>`;
+}
+function frameworkSection(n,name,title,items,lesson){
+ return `<div class="section" style="margin-top:14px;background:#fcfcfe">
+ <div class="section-head"><div class="num">${n}</div><div><h2>${name}</h2><div class="desc">${title}</div></div></div>
+ <ul>${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+ <div class="analysis"><b>หลักคิด:</b> ${lesson}<br><b>สรุปบทเรียน:</b> ต้องเปลี่ยนข้อมูลที่พบให้เป็นเหตุ → ผล → ผลกระทบทางธุรกิจ และหาโอกาสที่นำไปใช้ได้จริง</div>
+ </div>`;
+}
+function buildReportText(p){
+ return `MARKET RESEARCH FRAMEWORK™
+สินค้า: ${p}
+
+0. TREND EVOLUTION™
+1. Early Opportunity™
+- ตลาดเกิดขึ้นอย่างไร
+- ใครคือผู้เริ่มต้น
+- แก้ปัญหาอะไร
+- ความเสี่ยง / โอกาส
+
+2. Growth Opportunity™
+- Demand เพิ่มขึ้นเพราะอะไร
+- ใครเริ่มเข้าสู่ตลาด
+- อะไรทำให้ตลาดเติบโต
+- โอกาส / ความเสี่ยง
+
+3. Business Expansion™
+- Ecosystem / ธุรกิจใหม่ / Creator / Marketplace / Platform / Community
+- Supporting Business / Accessory Business / Service Business
+
+4. Competition™
+- คู่แข่ง / ราคา / คุณค่า / Competitive Advantage / ความแตกต่าง
+
+5. Long-Term Market™
+- ความยั่งยืน / Brand / System / Long-term Revenue
+
+1. MARKET RESEARCH FRAMEWORK™
+Opportunity™
+Market Learning™
+Trading™
+Market Insight™
+Rare Opportunity™
+Networking™
+Platform Strategy™
+
+Business Thinking™
+Cause → Effect™
+Money Flow™
+Opportunity Mapping™
+Transferable Thinking™
+Workshop™
+
+หมายเหตุ: Prototype ยังไม่ได้เชื่อม Web Search หรือ AI API`;
+}
+function copyResult(){
+ navigator.clipboard.writeText(window.reportText||"").then(()=>alert("คัดลอกผลลัพธ์แล้ว"));
+}
+function downloadResult(){
+ const blob=new Blob([window.reportText||""],{type:"text/plain;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="market-research-framework.txt";a.click();URL.revokeObjectURL(a.href);
+}
+function newProduct(){location.reload()}
+document.getElementById("product").addEventListener("keydown",e=>{if(e.key==="Enter")analyze()});
+</script>
+</body>
+</html>
